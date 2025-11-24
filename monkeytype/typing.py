@@ -56,16 +56,19 @@ def make_typed_dict(*, required_fields=None, optional_fields=None) -> type:
     required_fields = required_fields or {}
     optional_fields = optional_fields or {}
     assert required_fields.keys().isdisjoint(optional_fields.keys())
+
+    combined_dict = {
+        "required_fields": TypedDict(
+            DUMMY_REQUIRED_TYPED_DICT_NAME, required_fields or {"_placeholder": type(None)}
+        ),
+        "optional_fields": TypedDict(
+            DUMMY_OPTIONAL_TYPED_DICT_NAME, optional_fields or {"_placeholder": type(None)}
+        ),
+    }
+
     return TypedDict(
         DUMMY_TYPED_DICT_NAME,
-        {
-            "required_fields": TypedDict(
-                DUMMY_REQUIRED_TYPED_DICT_NAME, required_fields
-            ),
-            "optional_fields": TypedDict(
-                DUMMY_OPTIONAL_TYPED_DICT_NAME, optional_fields
-            ),
-        },
+        combined_dict,
     )
 
 
