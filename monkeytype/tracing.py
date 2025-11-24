@@ -41,7 +41,18 @@ class CallTrace:
                 yields. It will be NoneType if the function yields the value None.
         """
         self.func = func
-        self.arg_types = arg_types
+
+        processed_args = {}
+        for key, value in arg_types.items():
+            if value is not None and hasattr(value, '__module__'):
+                if value.__module__ == 'builtins' and len(key) > 1:
+                    processed_args[key] = value.__name__
+                else:
+                    processed_args[key] = value
+            else:
+                processed_args[key] = value
+
+        self.arg_types = processed_args
         self.return_type = return_type
         self.yield_type = yield_type
 
