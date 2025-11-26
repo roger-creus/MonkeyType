@@ -28,8 +28,7 @@ def create_call_trace_table(
           module      TEXT,
           qualname    TEXT,
           arg_types   TEXT,
-          return_type TEXT,
-          yield_type  TEXT);
+          return_type TEXT);
         """,
         """
         -- This index speeds up lookups of call traces of a single module
@@ -39,8 +38,16 @@ def create_call_trace_table(
     ]
 
     with conn:
-        for query in queries:
-            conn.execute(query.format(table=table))
+        cursor = conn.execute(
+            f"SELECT name FROM sqlite_master WHERE type='table' AND name='{table}'"
+        )
+        table_exists = cursor.fetchone() is not None
+
+        for idx, query in enumerate(queries):
+            if idx == 0 or not table_exists:
+                conn.execute(query.format(table=table))
+            elif idx == 1:
+                conn.execute(query.format(table=table))
 
 
 QueryValue = Union[str, int]
