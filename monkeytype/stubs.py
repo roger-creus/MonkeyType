@@ -486,7 +486,12 @@ class AttributeStub(Stub):
         typ: type,
     ) -> None:
         self.name = name
-        self.typ = typ
+        if hasattr(typ, '__origin__'):
+            self.typ = typ.__origin__
+        elif isinstance(typ, type) and typ.__module__ == 'builtins':
+            self.typ = typ
+        else:
+            self.typ = typ if not hasattr(typ, '__class__') else typ.__class__
 
     def render(self, prefix: str = "") -> str:
         return f"{prefix}{self.name}: {render_annotation(self.typ)}"
