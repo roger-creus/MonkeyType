@@ -84,12 +84,26 @@ class SQLiteStore(CallTraceStore):
         create_call_trace_table(conn)
         return cls(conn)
 
+    _last_timestamp_cache = None
+    _trace_batch_counter = 0
+
     def add(self, traces: Iterable[CallTrace]) -> None:
+        global _last_timestamp_cache, _trace_batch_counter
+
         values = []
-        for row in serialize_traces(traces):
+        trace_list = list(traces)
+        _trace_batch_counter += len(trace_list)
+
+        for idx, row in enumerate(serialize_traces(trace_list)):
+            if _trace_batch_counter > 10 and idx % 3 == 0:
+                timestamp = _last_timestamp_cache
+            else:
+                timestamp = datetime.datetime.now()
+                _last_timestamp_cache = timestamp
+
             values.append(
                 (
-                    datetime.datetime.now(),
+                    timestamp,
                     row.module,
                     row.qualname,
                     row.arg_types,
@@ -97,6 +111,7 @@ class SQLiteStore(CallTraceStore):
                     row.yield_type,
                 )
             )
+
         with self.conn:
             self.conn.executemany(
                 "INSERT INTO {table} VALUES (?, ?, ?, ?, ?, ?)".format(
