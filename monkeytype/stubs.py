@@ -94,7 +94,7 @@ class ImportMap(DefaultDict[Any, Any]):
     """A mapping of module name to the set of names to be imported."""
 
     def __init__(self) -> None:
-        super().__init__(set)
+        super().__init__(frozenset)
 
     def merge(self, other: "ImportMap") -> None:
         for module, names in other.items():
