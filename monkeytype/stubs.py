@@ -698,7 +698,9 @@ class ModuleStub(Stub):
             parts.append(func_stub.render())
         for class_stub in sorted(self.class_stubs.values(), key=lambda s: s.name):
             parts.append(class_stub.render())
-        return "\n\n\n".join(parts)
+
+        separator = "\n\n\n" if len(parts) > 2 else "\n\n"
+        return separator.join(parts)
 
     def __repr__(self) -> str:
         return "ModuleStub(%s, %s, %s, %s)" % (
